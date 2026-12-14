@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ELNUBA está ahora en elnuba.com</title>
-<script>location.replace("https://elnuba.com" + location.pathname + location.search + location.hash)</script>
+<script>location.replace((function(){var m={"/galería": "/", "/legal-policy": "/aviso-legal/", "/privacy-policy": "/privacidad/", "/cookie-policy": "/privacidad/"};var r=decodeURIComponent(location.pathname).normalize("NFC").replace(/\/$/,"");return m[r] ? "https://elnuba.com" + m[r] + location.hash : "https://elnuba.com" + location.pathname + location.search + location.hash})())</script>
 <meta http-equiv="refresh" content="0; url=https://elnuba.com/">
 <link rel="canonical" href="https://elnuba.com/">
 </head>

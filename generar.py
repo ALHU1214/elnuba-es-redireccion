@@ -12,6 +12,14 @@ from pathlib import Path
 DESTINO = "https://elnuba.com"
 ORIGEN = "elnuba.es"
 RUTAS = ["/", "/colegios/", "/empresas-y-organismos/", "/nosotros/", "/contacto/", "/aviso-legal/", "/privacidad/"]
+# Direcciones de la web antigua (antes de la de AI MANGANELL) que Google aún tenía guardadas y que en el .com no
+# existen: cada una lleva a su equivalente (14-dic-2026, visto en Search Console).
+ANTIGUAS = {
+    "/galería": "/",
+    "/legal-policy": "/aviso-legal/",
+    "/privacy-policy": "/privacidad/",
+    "/cookie-policy": "/privacidad/",
+}
 
 PAGINA = """<!doctype html>
 <html lang="es">
@@ -41,11 +49,16 @@ def main() -> None:
         url = DESTINO + ruta
         pagina = PAGINA.format(url=url, js=f'"{url}" + location.search + location.hash')
         escribir(salida / ruta.strip("/") / "index.html", pagina)
-    # Cualquier otra dirección: se conserva la ruta.
-    escribir(
-        salida / "404.html",
-        PAGINA.format(url=DESTINO + "/", js=f'"{DESTINO}" + location.pathname + location.search + location.hash'),
+    for vieja, nueva in ANTIGUAS.items():
+        url = DESTINO + nueva
+        escribir(salida / vieja.strip("/") / "index.html", PAGINA.format(url=url, js=f'"{url}" + location.hash'))
+    # Cualquier otra dirección: se conserva la ruta (y las antiguas, por si llegan con otra forma, van a su sitio).
+    mapa = ", ".join(f'"{v}": "{n}"' for v, n in ANTIGUAS.items())
+    js = (
+        f'(function(){{var m={{{mapa}}};var r=decodeURIComponent(location.pathname).normalize("NFC").replace(/\\/$/,"");'
+        f'return m[r] ? "{DESTINO}" + m[r] + location.hash : "{DESTINO}" + location.pathname + location.search + location.hash}})()'
     )
+    escribir(salida / "404.html", PAGINA.format(url=DESTINO + "/", js=js))
     escribir(salida / "CNAME", ORIGEN + "\n")
     escribir(salida / ".nojekyll", "")
 
